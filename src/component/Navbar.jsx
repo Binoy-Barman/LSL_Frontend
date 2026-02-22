@@ -93,7 +93,7 @@ const Navbar = () => {
 
             <li>
               <NavLink
-                to="/l1shape"
+                to="/gamepage"
                 className={({ isActive }) =>
                   `px-4 py-2 rounded-full transition-all duration-300 ${
                     isActive
