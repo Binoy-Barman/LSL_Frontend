@@ -6,6 +6,7 @@ import Smile from './smile.png'
 import background3 from './backgroun3.jpg'
 import HeroShapegame from './HeroShapegame.png'
 import math_Magician_Hero from './Math_Magician_Hero.png'
+import taka from './taka.png'
 
 
 export const assets = {
@@ -15,7 +16,9 @@ export const assets = {
     Smile,
     background3,
     HeroShapegame,
-    math_Magician_Hero
+    math_Magician_Hero,
+    taka
+    
 
    
    

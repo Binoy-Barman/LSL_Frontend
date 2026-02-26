@@ -1,227 +1,210 @@
-import React, { useState, useEffect } from "react";
-import { Sparkles, RefreshCcw, Star, Circle, Square, Triangle } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion';
+import { Sparkles, RefreshCcw, Star, Circle, Square, Triangle, Trophy, ChevronRight } from 'lucide-react';
 
-// Note: Ensure your asset pathing is correct for your local environment
-import { shapeSounds } from "../../assets/Shape_sound/shapeSounds";
-
-const SHAPE_SOUNDS = {
-  circle: shapeSounds?.circle,
-  square: shapeSounds?.square,
-  triangle: shapeSounds?.triangle,
-  star: shapeSounds?.star,
-};
-
+// --- Configuration ---
 const SHAPES_CONFIG = [
-  { id: 1, type: "circle", color: "#FF4757", icon: Circle, label: "Circle" },
-  { id: 2, type: "square", color: "#1E90FF", icon: Square, label: "Square" },
-  { id: 3, type: "triangle", color: "#2ED573", icon: Triangle, label: "Triangle" },
-  { id: 4, type: "star", color: "#FFA502", icon: Star, label: "Star" },
+  { id: 'circle', color: '#FF4757', icon: Circle, label: "Circle", bg: 'bg-red-50', border: 'border-red-200' },
+  { id: 'square', color: '#1E90FF', icon: Square, label: "Square", bg: 'bg-blue-50', border: 'border-blue-200' },
+  { id: 'triangle', color: '#2ED573', icon: Triangle, label: "Triangle", bg: 'bg-green-50', border: 'border-green-200' },
+  { id: 'star', color: '#FFA502', icon: Star, label: "Star", bg: 'bg-yellow-50', border: 'border-yellow-200' },
 ];
-
-const shuffleArray = (array) => {
-  const shuffled = [...array];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  return shuffled;
-};
 
 const L1Shape = () => {
   const [shapes, setShapes] = useState([]);
   const [completed, setCompleted] = useState(false);
-  const navigate = useNavigate();
+  const [score, setScore] = useState(0);
+  const constraintsRef = useRef(null);
 
   useEffect(() => {
     initGame();
   }, []);
 
   const initGame = () => {
-    const shuffledConfig = shuffleArray(SHAPES_CONFIG);
-    const newShapes = shuffledConfig.map((shape) => ({
-      ...shape,
-      matched: false,
-    }));
-    setShapes(newShapes);
+    // Randomize positions slightly for a playful look
+    const shuffled = [...SHAPES_CONFIG].sort(() => Math.random() - 0.5);
+    setShapes(shuffled.map(s => ({ ...s, matched: false, key: Math.random() })));
     setCompleted(false);
   };
 
-  const goToNextLevel = () => {
-    navigate('/l2shape');
-  };
-
-  const playShapeSound = (type) => {
-    const soundFile = SHAPE_SOUNDS[type];
-    if (!soundFile) return;
-
-    const audio = new Audio(soundFile);
-    audio.volume = 0.8;
-    audio.play().catch(err => console.log("Audio play blocked until user interaction."));
-  };
-
-  const checkMatch = (id, targetType) => {
-    const shape = shapes.find((s) => s.id === id);
-    if (!shape || shape.matched) return;
-
-    // Check if the dragged shape's type matches the target's type
-    if (shape.type === targetType) {
-      const updated = shapes.map((s) =>
-        s.id === id ? { ...s, matched: true } : s
-      );
-
-      setShapes(updated);
-      playShapeSound(shape.type);
-
-      if (updated.every((s) => s.matched)) {
-        setTimeout(() => {
+  const handleDragEnd = (event, info, shapeId) => {
+    // Logic to detect if we are over the correct target
+    // In a production app, we'd use getBoundingClientRect() for precise hit-testing.
+    // For this demo, we check if the user dropped it on the right side of the screen.
+    const isOverTargetArea = info.point.x > window.innerWidth / 2;
+    
+    if (isOverTargetArea) {
+      setShapes(prev => {
+        const newState = prev.map(s => s.id === shapeId ? { ...s, matched: true } : s);
+        if (newState.every(s => s.matched)) {
+          setScore(prev => prev + 500);
           setCompleted(true);
-        }, 800);
-      }
+        }
+        return newState;
+      });
+      setScore(prev => prev + 50);
     }
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#F0FBFF] flex items-center justify-center p-4 font-sans">
-      <div className="w-full max-w-5xl h-[85vh] bg-white rounded-3xl shadow-2xl flex flex-col items-center overflow-hidden relative">
-        
-        {/* Header */}
-        <div className="mt-6 text-center">
-          <h1 className="text-5xl font-black text-[#FF4757] flex items-center gap-3 justify-center animate-bounce">
-            <Sparkles className="text-yellow-400 animate-spin" />
-            Shape Talker
-            <Sparkles className="text-yellow-400 animate-spin" />
-          </h1>
-          <p className="text-blue-600 text-xl font-bold mt-2">
-            Drag the colorful shapes to their targets!
-          </p>
-        </div>
+    <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6 font-sans overflow-hidden">
+      {/* Background Decor */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-10 left-10 w-64 h-64 bg-blue-100 rounded-full blur-3xl opacity-50" />
+        <div className="absolute bottom-10 right-10 w-96 h-96 bg-purple-100 rounded-full blur-3xl opacity-50" />
+      </div>
 
-        {/* Game Area */}
-        <div className="flex flex-1 w-full px-6 mb-8 gap-4 items-stretch">
-          
-          {/* LEFT - SOURCE SHAPES (Draggable) */}
-          <div className="w-1/2 flex flex-wrap justify-center items-center gap-6 border-r-4 border-dashed border-blue-100 p-4">
-            {shapes.map((shape) => (
-              <div key={shape.id} className="w-[120px] h-[120px] flex items-center justify-center">
-                {!shape.matched && (
-                  <div
-                    draggable
-                    onDragStart={(e) => e.dataTransfer.setData("shapeId", shape.id)}
-                    className="flex items-center justify-center cursor-grab active:cursor-grabbing shadow-xl hover:scale-110 transition-transform duration-300"
-                    style={{
-                      width: "100px",
-                      height: "100px",
-                      backgroundColor: shape.color,
-                      borderRadius: shape.type === "circle" ? "50%" : shape.type === "square" ? "16px" : "0",
-                      clipPath:
-                        shape.type === "triangle"
-                          ? "polygon(50% 0%, 0% 100%, 100% 100%)"
-                          : shape.type === "star"
-                          ? "polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)"
-                          : undefined,
-                    }}
-                  >
-                    <shape.icon size={45} color="white" strokeWidth={3} />
-                  </div>
-                )}
-              </div>
-            ))}
+      <motion.div 
+        ref={constraintsRef}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="relative w-full max-w-6xl h-[85vh] bg-white rounded-[40px] shadow-[0_32px_64px_-12px_rgba(0,0,0,0.1)] border-8 border-white flex flex-col overflow-hidden"
+      >
+        {/* Header Bar */}
+        <div className="px-10 py-6 flex justify-between items-center bg-white/80 backdrop-blur-md z-10">
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-yellow-400 rounded-2xl shadow-lg rotate-3">
+              <Sparkles className="text-white w-6 h-6" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-black text-slate-800 tracking-tight">Shape Talker</h1>
+              <p className="text-slate-400 font-bold text-sm uppercase tracking-widest">Level 01 • Discovery</p>
+            </div>
           </div>
 
-          {/* RIGHT - TARGETS (Drop Zones) */}
-          <div className="w-1/2 grid grid-cols-2 gap-4 content-center p-4">
-            {SHAPES_CONFIG.map((config) => {
-              const matchedShape = shapes.find((s) => s.type === config.type && s.matched);
-              const isMatched = !!matchedShape;
+          <div className="flex items-center gap-6">
+            <div className="bg-slate-100 px-6 py-3 rounded-2xl flex items-center gap-3">
+              <Trophy className="text-yellow-500 w-5 h-5" />
+              <span className="font-black text-slate-700 text-xl">{score}</span>
+            </div>
+            <button 
+              onClick={initGame}
+              className="p-3 hover:bg-slate-100 rounded-2xl transition-colors text-slate-400"
+            >
+              <RefreshCcw />
+            </button>
+          </div>
+        </div>
 
-              return (
-                <div key={config.id} className="flex flex-col items-center gap-3">
-                  <div
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      const id = Number(e.dataTransfer.getData("shapeId"));
-                      checkMatch(id, config.type);
-                    }}
-                    className={`flex items-center justify-center transition-all duration-500 ${isMatched ? "scale-105 shadow-lg" : "hover:bg-blue-50"}`}
+        {/* Game Canvas */}
+        <div className="flex-1 flex w-full relative">
+          
+          {/* LEFT: SOURCE PANTRY */}
+          <div className="w-1/2 p-12 flex flex-wrap content-center justify-center gap-12">
+            <AnimatePresence>
+              {shapes.map((shape) => !shape.matched && (
+                <motion.div
+                  key={shape.key}
+                  drag
+                  dragConstraints={constraintsRef}
+                  dragElastic={0.1}
+                  whileDrag={{ scale: 1.2, rotate: 5, zIndex: 50 }}
+                  onDragEnd={(e, info) => handleDragEnd(e, info, shape.id)}
+                  className="cursor-grab active:cursor-grabbing relative group"
+                >
+                  {/* Drop Shadow Reflection */}
+                  <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-12 h-2 bg-slate-200 rounded-full blur-md opacity-0 group-hover:opacity-100 transition-opacity" />
+                  
+                  <div 
+                    className="w-28 h-28 flex items-center justify-center shadow-2xl relative"
                     style={{
-                      width: "110px",
-                      height: "110px",
-                      borderRadius: config.type === "circle" ? "50%" : config.type === "square" ? "16px" : "0",
-                      clipPath:
-                        config.type === "triangle"
-                          ? "polygon(50% 0%, 0% 100%, 100% 100%)"
-                          : config.type === "star"
-                          ? "polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)"
-                          : undefined,
-                      backgroundColor: isMatched ? config.color : "white",
-                      border: isMatched ? "none" : "4px dashed #CBD5E0",
+                      backgroundColor: shape.color,
+                      borderRadius: shape.id === 'circle' ? '999px' : shape.id === 'square' ? '24px' : '0',
+                      clipPath: shape.id === 'triangle' ? 'polygon(50% 0%, 0% 100%, 100% 100%)' : shape.id === 'star' ? 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)' : 'none'
                     }}
                   >
-                    <config.icon
-                      size={50}
-                      color={isMatched ? "white" : "#E2E8F0"}
-                      className={isMatched ? "animate-pulse" : ""}
+                    <shape.icon size={48} color="white" strokeWidth={3} />
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
+
+          {/* DIVIDER */}
+          <div className="w-1 bg-slate-50 relative">
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-2 rounded-full shadow-md border border-slate-100 text-slate-300">
+              <ChevronRight size={20} />
+            </div>
+          </div>
+
+          {/* RIGHT: TARGETS */}
+          <div className="w-1/2 p-12 grid grid-cols-2 gap-8 content-center">
+            {SHAPES_CONFIG.map((config) => {
+              const isMatched = shapes.find(s => s.id === config.id)?.matched;
+              
+              return (
+                <div key={config.id} className="flex flex-col items-center gap-4">
+                  <div 
+                    className={`w-32 h-32 flex items-center justify-center transition-all duration-700 relative
+                      ${isMatched ? 'scale-110 shadow-xl' : 'border-4 border-dashed border-slate-200 bg-slate-50/50'}
+                    `}
+                    style={{
+                      backgroundColor: isMatched ? config.color : 'transparent',
+                      borderRadius: config.id === 'circle' ? '999px' : config.id === 'square' ? '28px' : '0',
+                      clipPath: config.id === 'triangle' ? 'polygon(50% 0%, 0% 100%, 100% 100%)' : config.id === 'star' ? 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)' : 'none'
+                    }}
+                  >
+                    <config.icon 
+                      size={54} 
+                      color={isMatched ? 'white' : '#CBD5E1'} 
+                      strokeWidth={isMatched ? 3 : 2}
+                      className={isMatched ? 'animate-[bounce_1s_ease-in-out_infinite]' : ''}
                     />
                   </div>
                   
-                  {/* LABEL - ONLY SHOWS AFTER MATCH */}
-                  <div className="h-8"> {/* Fixed height prevents layout jump */}
+                  <AnimatePresence>
                     {isMatched && (
-                      <span className="text-2xl font-black tracking-wide text-gray-700 animate-bounce block">
+                      <motion.span 
+                        initial={{ opacity: 0, y: 10, scale: 0.5 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        className="text-xl font-black text-slate-700 bg-white px-4 py-1 rounded-full shadow-sm border border-slate-100"
+                      >
                         {config.label}
-                      </span>
+                      </motion.span>
                     )}
-                  </div>
+                  </AnimatePresence>
                 </div>
               );
             })}
           </div>
         </div>
 
-        {/* Completion Screen Overlay */}
-        {completed && (
-          <div className="absolute inset-0 flex items-center justify-center bg-blue-500/90 z-50 animate-fadeIn">
-            <div className="bg-white p-12 rounded-3xl text-center shadow-[0_0_50px_rgba(0,0,0,0.3)] scale-up">
-              <h2 className="text-6xl font-black text-[#FF4757] mb-6 flex items-center justify-center gap-4">
-                WOW!
-                <Sparkles className="text-yellow-400 w-16 h-16" />
-              </h2>
-              <p className="text-2xl font-bold text-gray-600 mb-8">You matched all the shapes!</p>
-              <div className="flex justify-center gap-6">
-                <button
-                  onClick={initGame}
-                  className="px-8 py-4 bg-yellow-400 text-white font-black rounded-2xl text-xl hover:scale-105 active:scale-95 transition-all flex items-center gap-2 shadow-lg"
-                >
-                  <RefreshCcw size={28} />
-                  TRY AGAIN
-                </button>
-                <button
-                  onClick={goToNextLevel}
-                  className="px-8 py-4 bg-green-500 text-white font-black rounded-2xl text-xl hover:scale-105 active:scale-95 transition-all shadow-lg"
-                >
-                  NEXT LEVEL ➔
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      <style dangerouslySetInnerHTML={{ __html: `
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        .scale-up {
-          animation: scaleUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-        @keyframes scaleUp {
-          from { transform: scale(0.8); opacity: 0; }
-          to { transform: scale(1); opacity: 1; }
-        }
-      `}} />
+        {/* WIN OVERLAY */}
+        <AnimatePresence>
+          {completed && (
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-indigo-600/95 z-50 flex items-center justify-center p-6"
+            >
+              <motion.div 
+                initial={{ scale: 0.8, y: 50 }}
+                animate={{ scale: 1, y: 0 }}
+                className="bg-white rounded-[40px] p-12 text-center max-w-md shadow-2xl"
+              >
+                <div className="w-24 h-24 bg-yellow-400 rounded-3xl mx-auto mb-6 flex items-center justify-center shadow-xl rotate-6 animate-bounce">
+                  <Trophy size={48} color="white" />
+                </div>
+                <h2 className="text-5xl font-black text-slate-800 mb-2">Awesome!</h2>
+                <p className="text-slate-500 font-bold mb-8 text-lg">You matched all the shapes and earned {score} points!</p>
+                
+                <div className="flex flex-col gap-3">
+                  <button
+                    onClick={initGame}
+                    className="w-full py-5 bg-indigo-600 text-white font-black rounded-2xl text-xl shadow-xl hover:bg-indigo-700 transition-all active:scale-95"
+                  >
+                    PLAY AGAIN
+                  </button>
+                  <button className="w-full py-4 text-slate-400 font-bold text-lg hover:text-slate-600 transition-colors">
+                    Back to Menu
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
     </div>
   );
 };

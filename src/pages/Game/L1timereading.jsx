@@ -5,7 +5,7 @@ import { Star, RefreshCw, CheckCircle2, XCircle, Trophy, Clock as ClockIcon } fr
  * Clock Master: An interactive educational game for teaching time-reading.
  * Updated: Precision centered hands with improved mechanical feel.
  */
-export default function App() {
+export default function L1timereading() {
   const [time, setTime] = useState({ hours: 12, minutes: 0 });
   const [options, setOptions] = useState([]);
   const [score, setScore] = useState(0);

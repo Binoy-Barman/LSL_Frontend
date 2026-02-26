@@ -35,6 +35,21 @@ const GAMES_DATA = [
       { id: 5, path: "/l5math", status: "locked" },
     ]
   },
+   {
+    id: "money",
+    title: "Money Master",
+    description: "Learn about coins and bills.",
+    image: assets.taka,
+    color: "#FFA502",
+    link: "/l1taka", 
+    levels: [
+      { id: 1, path: "/l1taka", status: "unlocked" },
+      { id: 2, path: "/l2taka", status: "unlocked" },
+      { id: 3, path: "/l3taka", status: "unlocked" },
+      { id: 4, path: "/l4taka", status: "locked" },
+      { id: 5, path: "/l5math", status: "locked" },
+    ]
+  },
   {
     id: "word-world",
     title: "Word World",

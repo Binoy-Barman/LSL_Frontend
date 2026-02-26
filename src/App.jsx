@@ -15,6 +15,12 @@ import L2Math from './pages/Game/L2math';
 import L3Math from './pages/Game/L3math';
 import L4Math from './pages/Game/L4math';
 import GamePage from './pages/Game/GamePage';
+import L1taka from './pages/Game/L1taka';
+import L2taka from './pages/Game/L2taka';
+import L3taka from './pages/Game/L3taka';
+import L4Shape from './pages/Game/L4Shape';
+import L1letter from './pages/Game/L1letter';
+import L1timereading from './pages/Game/L1timereading';
 
 
 
@@ -37,6 +43,15 @@ const App = () => {
         <Route path="/l3math" element={<L3Math />} />
         <Route path="/l4math" element={<L4Math />} />
         <Route path="/gamepage" element={<GamePage />} />
+        <Route path="/l1taka" element={<L1taka />} />
+        <Route path="/l2taka" element={<L2taka />} />
+        <Route path="/l3taka" element={<L3taka />} />
+        <Route path="/l4shape" element={<L4Shape />} />
+        <Route path="/l1letter" element={<L1letter />} />
+        <Route path="/l1timereading" element={<L1timereading />} /> 
+
+    
+
         
         
       </Routes>
