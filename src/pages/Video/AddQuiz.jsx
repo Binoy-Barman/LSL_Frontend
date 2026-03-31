@@ -20,7 +20,9 @@ import {
 
 const API_BASE = "http://localhost:8000/api";
 
+
 const AddQuiz = () => {
+  
   // ===== VIDEO SELECTION STATE =====
   const [topics, setTopics] = useState([]);
   const [subtopics, setSubtopics] = useState([]);
@@ -276,21 +278,34 @@ const AddQuiz = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 py-12 px-4">
+ <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 py-12 px-4">
       <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-indigo-100 text-indigo-600 rounded-2xl mb-4 shadow-lg">
-            <BookOpen className="w-8 h-8" />
+        
+        {/* Header with Add Video Button */}
+        <div className="flex justify-between items-center mb-10">
+          <div className="text-center flex-1">
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-indigo-100 text-indigo-600 rounded-2xl mb-4 shadow-lg">
+              <BookOpen className="w-8 h-8" />
+            </div>
+            <h1 className="text-4xl font-extrabold text-slate-900 mb-2">
+              Create Quiz & Questions
+            </h1>
+            <p className="text-lg text-slate-600">
+              Select a video, create a quiz, and add questions
+            </p>
           </div>
-          <h1 className="text-4xl font-extrabold text-slate-900 mb-2">
-            Create Quiz & Questions
-          </h1>
-          <p className="text-lg text-slate-600">
-            Select a video, create a quiz, and add questions
-          </p>
+
+          {/* Add Video Button - Upper Right Corner */}
+          <button
+            onClick={() => navigate("/add-video")}
+            className="flex items-center gap-2 bg-white hover:bg-indigo-50 border border-indigo-200 text-indigo-600 font-semibold px-5 py-3 rounded-2xl shadow-md hover:shadow-lg transition-all active:scale-95"
+          >
+            <Plus className="w-5 h-5" />
+            Add Video
+          </button>
         </div>
 
+        
         {/* Status Message */}
         {status.message && (
           <div

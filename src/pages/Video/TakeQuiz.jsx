@@ -96,24 +96,29 @@ const TakeQuiz = () => {
   };
 
   const fetchQuizzesForVideo = async (videoId) => {
-    try {
-      setLoading(true);
-      const res = await axios.get(`${API_BASE}/quizzes/video/${videoId}`);
-      setAvailableQuizzes(res.data || []);
-      
-      if (res.data && res.data.length > 0) {
-        showStatus("success", `Found ${res.data.length} quiz(zes) for this video!`);
-      } else {
-        showStatus("error", "No quizzes available for this video yet.");
-      }
-    } catch (err) {
-      console.error("Error fetching quizzes:", err);
-      setAvailableQuizzes([]);
-      showStatus("error", "No quizzes available for this video.");
-    } finally {
-      setLoading(false);
+  try {
+    setLoading(true);
+
+    const res = await axios.get(`${API_BASE}/quizzes/video/${videoId}`);
+
+    const quizzes = res.data.data || [];
+
+    setAvailableQuizzes(quizzes);
+
+    if (quizzes.length > 0) {
+      showStatus("success", `Found ${quizzes.length} quiz(zes) for this video!`);
+    } else {
+      showStatus("error", "No quizzes available for this video yet.");
     }
-  };
+
+  } catch (err) {
+    console.error("Error fetching quizzes:", err);
+    setAvailableQuizzes([]);
+    showStatus("error", "No quizzes available for this video.");
+  } finally {
+    setLoading(false);
+  }
+};
 
   const fetchQuestions = async (quizId) => {
     try {
@@ -141,11 +146,12 @@ const TakeQuiz = () => {
   };
 
   // ===== QUIZ HANDLERS =====
-  const handleVideoSelect = (video) => {
-    setSelectedVideo(video);
-    fetchQuizzesForVideo(video._id);
-    resetQuiz();
-  };
+const handleVideoSelect = (video) => {
+  resetQuiz(); // first reset
+  setSelectedVideo(video);
+  fetchQuizzesForVideo(video._id);
+};
+
 
   const handleQuizSelect = (quiz) => {
     setSelectedQuiz(quiz);

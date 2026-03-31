@@ -21,7 +21,20 @@ import L3taka from './pages/Game/L3taka';
 import L4Shape from './pages/Game/L4Shape';
 import L1letter from './pages/Game/L1letter';
 import L1timereading from './pages/Game/L1timereading';
+import L1alphabet from './pages/Game/L1alphabet';
+import L2alphabet from './pages/Game/L2alphabet';
+import L2timereading from './pages/Game/L2timereading';
+import L3timereading from './pages/Game/L3timereading';
 
+import RegisterStudent from './pages/Authentication/RegisterStudent';
+import LoginStudent from './pages/Authentication/loginStudent';
+import TeacherSignup from './pages/Authentication/TeacherSignup';
+import TeacherLogin from './pages/Authentication/TeacherLogin';
+import AdminSignup from './pages/Authentication/AdminSignup'; 
+import AdminLogin from './pages/Authentication/AdminLogin';
+import Exam from './pages/Exam/Exam';
+
+import TeacherDashboard from './pages/Dashboard/teacherDashboard';
 
 
 const App = () => {
@@ -31,10 +44,14 @@ const App = () => {
     
 
       <Routes>
+
         <Route path="/" element={<Home />} />
+
+
         <Route path="/add-video" element={<AddVideo />} />
         <Route path="/add-quiz" element={<AddQuiz />} />
         <Route path="/take-quiz" element={<TakeQuiz />} />  
+        
         <Route path="/l1shape" element={<L1Shape />} />
         <Route path="/l2shape" element={<L2Shape />} />
         <Route path="/l3shape" element={<L3Shape />} />
@@ -49,6 +66,24 @@ const App = () => {
         <Route path="/l4shape" element={<L4Shape />} />
         <Route path="/l1letter" element={<L1letter />} />
         <Route path="/l1timereading" element={<L1timereading />} /> 
+        <Route path="/l2timereading" element={<L2timereading />} />
+        <Route path="/l3timereading" element={<L3timereading />} />
+        <Route path="/l1alphabet" element={<L1alphabet />} />
+        <Route path="/l2alphabet" element={<L2alphabet />} />
+
+        <Route path="/student-register" element={<RegisterStudent />} />
+        <Route path="/student-login" element={<LoginStudent />} />
+        <Route path="/teacher-signup" element={<TeacherSignup />} />
+        <Route path="/teacher-login" element={<TeacherLogin />} />
+        <Route path="/admin-signup" element={<AdminSignup />} />
+        <Route path="/admin-login" element={<AdminLogin />} />
+        <Route path="/exam" element={<Exam />} />
+
+        <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
+
+
+        
+        
 
     
 

@@ -1,0 +1,345 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap');
+
+.game-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(180deg, #5ba8d8 0%, #87ceeb 50%, #a8dcf0 100%);
+  font-family: 'Fredoka One', 'Comic Sans MS', cursive;
+}
+
+/* ── Background ──────────────────────────────────────────────── */
+.sun {
+  position: absolute;
+  top: 22px;
+  right: 72px;
+  width: 68px;
+  height: 68px;
+  background: radial-gradient(circle, #FFE566 55%, #FFB300 100%);
+  border-radius: 50%;
+  box-shadow: 0 0 50px 18px rgba(255,200,0,0.38);
+  animation: sunpulse 3s ease-in-out infinite;
+}
+
+.sun-rays .ray {
+  position: absolute;
+  top: 56px;
+  right: 106px;
+  width: 48px;
+  height: 3px;
+  background: rgba(255,220,0,0.3);
+  border-radius: 4px;
+  transform-origin: right center;
+}
+
+.cloud {
+  position: absolute;
+  pointer-events: none;
+  animation: cloudmove linear infinite;
+}
+
+.cloud-part {
+  position: absolute;
+  background: rgba(255,255,255,0.93);
+  border-radius: 50%;
+}
+
+.cloud-part.big    { width: 85px; height: 44px; top: 10px; left: 22px; }
+.cloud-part.medium { width: 64px; height: 38px; top: 6px;  left: 8px;  }
+.cloud-part.small  { width: 52px; height: 32px; top: 16px; left: 64px; background: rgba(255,255,255,0.9); }
+
+.hills {
+  position: absolute;
+  bottom: 19%;
+  left: 0;
+  right: 0;
+  height: 110px;
+  pointer-events: none;
+}
+
+.hills svg {
+  width: 100%;
+  height: 100%;
+  opacity: 0.45;
+}
+
+.trees {
+  position: absolute;
+  bottom: 19%;
+  left: 0;
+  width: 300%;
+  display: flex;
+  align-items: flex-end;
+  animation: treescroll 20s linear infinite;
+  pointer-events: none;
+}
+
+.ground {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 19%;
+  background: linear-gradient(180deg, #5cdc38 0%, #3ab81a 45%, #288e10 100%);
+  border-top: 5px solid #2a8e10;
+}
+
+.track {
+  position: absolute;
+  top: 11px;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: #777;
+  opacity: 0.65;
+  border-radius: 2px;
+}
+
+.sleepers {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  right: 0;
+  height: 34px;
+  display: flex;
+  animation: trackanim 0.38s linear infinite;
+  overflow: hidden;
+}
+
+.sleepers > div {
+  width: 14px;
+  height: 34px;
+  background: #4a2e0a;
+  opacity: 0.3;
+  margin-left: 26px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ── Animations ──────────────────────────────────────────────── */
+@keyframes sunpulse   { 0%,100%{box-shadow:0 0 50px 18px rgba(255,200,0,0.38)} 50%{box-shadow:0 0 70px 28px rgba(255,200,0,0.55)} }
+@keyframes cloudmove  { from{transform:translateX(0)} to{transform:translateX(-300%)} }
+@keyframes treescroll { from{transform:translateX(0)} to{transform:translateX(-33.33%)} }
+@keyframes trackanim  { from{transform:translateX(0)} to{transform:translateX(-40px)} }
+@keyframes chug       { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(-3px)} }
+@keyframes spin       { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+@keyframes puff       { 0%{transform:scale(1) translateY(0);opacity:0.6} 100%{transform:scale(3) translateY(-50px);opacity:0} }
+@keyframes tbounce    { from{transform:scale(1)} to{transform:scale(1.07)} }
+@keyframes pop-physic { to{transform:translate(var(--dx),var(--dy)) scale(0); opacity:0} }
+@keyframes fadein     { from{opacity:0} to{opacity:1} }
+@keyframes modalpop   { from{transform:scale(0.7);opacity:0} to{transform:scale(1);opacity:1} }
+
+/* ── Balloons ────────────────────────────────────────────────── */
+.balloon-btn {
+  transition: transform 0.19s;
+}
+
+.balloon-btn:hover {
+  transform: scale(1.13) rotate(-4deg) !important;
+}
+
+.balloon-btn:active {
+  transform: scale(0.85) !important;
+}
+
+/* ── UI Panels ───────────────────────────────────────────────── */
+.target-panel {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255,255,255,0.95);
+  border-radius: 24px;
+  padding: 10px 40px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 80;
+}
+
+.target-panel .label {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #777;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.target-panel .target-letter {
+  font-size: 72px;
+  font-weight: 900;
+  color: #0277BD;
+  line-height: 1;
+  animation: tbounce 0.7s ease-in-out infinite alternate;
+}
+
+.score-panel {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 80;
+}
+
+.score-box, .lives-box {
+  background: rgba(255,255,255,0.95);
+  border-radius: 14px;
+  padding: 8px 18px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+}
+
+.score-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.score {
+  font-size: 26px;
+  font-weight: 900;
+  color: #333;
+}
+
+.highscore {
+  font-size: 11px;
+  color: #888;
+  margin-left: 4px;
+}
+
+.lives-box {
+  display: flex;
+  gap: 6px;
+  padding: 8px 16px;
+}
+
+.heart {
+  width: 22px;
+  height: 22px;
+  transition: all 0.3s;
+}
+
+.heart.alive {
+  color: #FF5252;
+  fill: #FF5252;
+}
+
+.heart.dead {
+  color: #ddd;
+  fill: none;
+}
+
+.reset-button button {
+  background: rgba(255,255,255,0.95);
+  border: none;
+  border-radius: 14px;
+  padding: 10px 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reset-button svg {
+  color: #FF9800;
+  width: 22px;
+  height: 22px;
+}
+
+/* ── Game Over ───────────────────────────────────────────────── */
+.game-over-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  backdrop-filter: blur(5px);
+  animation: fadein 0.4s ease-out;
+}
+
+.game-over-modal {
+  background: white;
+  border-radius: 32px;
+  padding: 38px 54px;
+  text-align: center;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.4);
+  animation: modalpop 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.game-over-modal .emoji {
+  font-size: 60px;
+}
+
+.game-over-modal h1 {
+  font-size: 34px;
+  font-weight: 900;
+  color: #222;
+  margin-top: 6px;
+}
+
+.game-over-modal p {
+  font-size: 16px;
+  color: #888;
+  margin-top: 4px;
+  font-family: sans-serif;
+}
+
+.stats {
+  display: flex;
+  gap: 28px;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #bbb;
+  font-family: sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.stat-value {
+  font-size: 52px;
+  font-weight: 900;
+}
+
+.stat-value.score { color: #0288D1; }
+.stat-value.high  { color: #FFD600; }
+
+.divider {
+  width: 2px;
+  background: #eee;
+  border-radius: 2px;
+}
+
+.new-high-score {
+  margin-top: 10px;
+  background: linear-gradient(135deg, #FFD600, #FF9800);
+  border-radius: 16px;
+  padding: 7px 20px;
+  display: inline-block;
+  color: white;
+  font-weight: 900;
+  font-size: 15px;
+}
+
+.play-again {
+  margin-top: 26px;
+  background: linear-gradient(135deg, #4CAF50, #2E7D32);
+  color: white;
+  border: none;
+  border-radius: 20px;
+  padding: 13px 48px;
+  font-size: 22px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(76,175,80,0.4);
+  font-family: 'Fredoka One', 'Comic Sans MS', cursive;
+}

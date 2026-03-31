@@ -50,6 +50,21 @@ const GAMES_DATA = [
       { id: 5, path: "/l5math", status: "locked" },
     ]
   },
+   {
+    id: "timer-time",
+    title: "Timer Time",
+    description: "Learn about coins and bills.",
+    image: assets.time,
+    color: "#FFA502",
+    link: "/l1timereading", 
+    levels: [
+      { id: 1, path: "/l1timereading", status: "unlocked" },
+      { id: 2, path: "/l2timereading", status: "unlocked" },
+      { id: 3, path: "/l3timereading", status: "unlocked" },
+      { id: 4, path: "/l4timereading", status: "locked" },
+      { id: 5, path: "/l5timereading", status: "locked" },
+    ]
+  },
   {
     id: "word-world",
     title: "Word World",

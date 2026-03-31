@@ -46,7 +46,7 @@ const Navbar = () => {
               <ul className="py-2 text-purple-800 font-semibold text-sm">
                 <li>
                   <Link
-                    to="#"
+                    to="/admin-login"
                     className="block px-4 py-2 rounded-lg hover:bg-yellow-100"
                   >
                     Admin 👩‍💼
@@ -54,7 +54,7 @@ const Navbar = () => {
                 </li>
                 <li>
                   <Link
-                    to="/add-quiz"
+                    to="/teacher-login"
                     className="block px-4 py-2 rounded-lg hover:bg-pink-100"
                   >
                     Teacher 👩‍🏫
@@ -62,7 +62,7 @@ const Navbar = () => {
                 </li>
                 <li>
                   <Link
-                    to="/take-quiz"
+                    to="/student-login"
                     className="block px-4 py-2 rounded-lg hover:bg-blue-100"
                   >
                     Student 🎓
@@ -108,7 +108,7 @@ const Navbar = () => {
 
             <li>
               <NavLink
-                to="add-video"
+                to="take-quiz"
                 className={({ isActive }) =>
                   `px-4 py-2 rounded-full transition-all duration-300 ${
                     isActive
@@ -123,7 +123,7 @@ const Navbar = () => {
 
             <li>
               <NavLink
-                to="#"
+                to="/exam"
                 className={({ isActive }) =>
                   `px-4 py-2 rounded-full transition-all duration-300 ${
                     isActive
